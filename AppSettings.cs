@@ -7,8 +7,9 @@ namespace LegendaryCSharp;
 public sealed class AppSettings
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly object SettingsWriteLock = new();
     private const string ExportFormat = "LegendaryCSharp.SettingsExport";
-    private const string ExportAppVersion = "3.1.8";
+    private const string ExportAppVersion = "3.1.9";
 
     public string Language { get; set; } = Localization.Chinese;
     public string MasterHotkey { get; set; } = "PageDown";
@@ -161,13 +162,44 @@ public sealed class AppSettings
 
     public void Save()
     {
-        WriteJson(MainSettingsPath, MainSettingsDocument.From(this));
-        WriteJson(ImageSettingsPath, ImageRecognitionSettingsDocument.From(this));
+        var mainJson = JsonSerializer.Serialize(MainSettingsDocument.From(this), JsonOptions);
+        var imageJson = JsonSerializer.Serialize(ImageRecognitionSettingsDocument.From(this), JsonOptions);
+
+        lock (SettingsWriteLock)
+        {
+            var hadImageSettings = File.Exists(ImageSettingsPath);
+            var imageChanged = WriteJsonAtomically(ImageSettingsPath, imageJson, ImageSettingsPath + ".bak");
+            try
+            {
+                WriteJsonAtomically(MainSettingsPath, mainJson, MainSettingsPath + ".bak");
+            }
+            catch (Exception saveError) when (imageChanged)
+            {
+                try
+                {
+                    if (hadImageSettings)
+                    {
+                        File.Move(ImageSettingsPath + ".bak", ImageSettingsPath, overwrite: true);
+                    }
+                    else
+                    {
+                        File.Delete(ImageSettingsPath);
+                    }
+                }
+                catch (Exception rollbackError) when (rollbackError is IOException or UnauthorizedAccessException)
+                {
+                    throw new IOException(saveError.Message, new AggregateException(saveError, rollbackError));
+                }
+
+                throw;
+            }
+        }
     }
 
     public void ExportToFile(string path)
     {
-        WriteJson(path, SettingsExportDocument.From(this));
+        var json = JsonSerializer.Serialize(SettingsExportDocument.From(this), JsonOptions);
+        WriteJsonAtomically(path, json);
     }
 
     public static bool TryImportFromFile(string path, out AppSettings settings)
@@ -189,16 +221,23 @@ public sealed class AppSettings
                 return false;
             }
 
-            if (root.TryGetProperty(nameof(SettingsExportDocument.Format), out _)
+            var hasFormat = root.TryGetProperty(nameof(SettingsExportDocument.Format), out var format);
+            if (hasFormat
                 || root.TryGetProperty(nameof(SettingsExportDocument.Main), out _)
                 || root.TryGetProperty(nameof(SettingsExportDocument.ImageRecognition), out _))
             {
-                var export = JsonSerializer.Deserialize<SettingsExportDocument>(json);
-                if (export is null)
+                if (hasFormat && (format.ValueKind != JsonValueKind.String || format.GetString() != ExportFormat))
                 {
                     return false;
                 }
 
+                if (!HasSettingsSection<MainSettingsDocument>(root, nameof(SettingsExportDocument.Main))
+                    && !HasSettingsSection<ImageRecognitionSettingsDocument>(root, nameof(SettingsExportDocument.ImageRecognition)))
+                {
+                    return false;
+                }
+
+                var export = root.Deserialize<SettingsExportDocument>()!;
                 export.ApplyTo(settings);
                 NormalizeImportedSettings(settings);
                 return true;
@@ -248,6 +287,12 @@ public sealed class AppSettings
         return false;
     }
 
+    private static bool HasSettingsSection<T>(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var section)
+        && section.ValueKind == JsonValueKind.Object
+        && JsonSerializerOptions.Default.GetTypeInfo(typeof(T)).Properties.Any(property =>
+            section.TryGetProperty(property.Name, out var value) && value.ValueKind != JsonValueKind.Null);
+
     private static T? TryReadJson<T>(string path)
     {
         try
@@ -266,16 +311,47 @@ public sealed class AppSettings
         }
     }
 
-    private static void WriteJson<T>(string path, T value)
+    private static bool WriteJsonAtomically(string path, string json, string? backupPath = null)
     {
-        var json = JsonSerializer.Serialize(value, JsonOptions);
-        File.WriteAllText(path, json);
+        path = Path.GetFullPath(path);
+        var exists = File.Exists(path);
+        if (backupPath is not null && exists && File.ReadAllText(path) == json)
+        {
+            return false;
+        }
+
+        var temporaryPath = Path.Combine(Path.GetDirectoryName(path)!, $".{Guid.NewGuid():N}.tmp");
+        try
+        {
+            File.WriteAllText(temporaryPath, json);
+            if (exists)
+            {
+                File.Replace(temporaryPath, path, backupPath);
+            }
+            else
+            {
+                File.Move(temporaryPath, path);
+            }
+
+            return true;
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+            {
+                File.Delete(temporaryPath);
+            }
+        }
     }
 
     private static void NormalizeImportedSettings(AppSettings settings)
     {
         settings.Language = Localization.NormalizeLanguage(settings.Language);
         settings.UseTargetColor = true;
+
+        // 导入的旧配置若仍带独立图像识别设置，这里一并折叠成 ImageMatch 规则，
+        // 否则导入后图像识别会当场失效、要等下次启动才迁移。
+        MigrateImageConfigToRule(settings);
     }
 
     public sealed class SettingsExportDocument

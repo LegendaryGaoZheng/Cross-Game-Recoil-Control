@@ -17,11 +17,11 @@
 
 ### 直接运行发行版
 
-1. 下载或复制 `Legendary游戏助手v3.1.8.exe` 到任意目录。
+1. 从 [GitHub Releases](https://github.com/LegendaryGaoZheng/Cross-Game-Recoil-Control/releases/latest) 下载 `LegendaryCSharp.exe` 到任意目录。
 2. 右键该 `.exe` 文件：**以管理员身份运行**。
 3. 程序启动后：
    - `PageDown`：切换热键辅助总开关。
-   - `F2`：切换图像识别独立开关。
+   - `F2`：切换自定义规则开关，包含图像识别类。规则也受热键辅助总开关控制。
    - 右上角可选择 `中文` / `English`，语言选择会保存到配置。
    - 右上角“使用说明 / Guide”可查看当前版本内置说明。
 
@@ -49,8 +49,20 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 5. 生成后的执行文件位于：
 
 ```text
-C:\Users\Legen\Desktop\LegendaryCSharp\bin\Release\net10.0-windows\win-x64\publish\LegendaryCSharp.exe
+publish\LegendaryCSharp.exe
 ```
+
+---
+
+## [v3.1.9]
+
+> 本版主要修复配置保存、旧档案导入和中英文界面显示问题。
+
+### 本次更新
+
+- **配置与档案**：导入前验证 JSON，兼容旧配置和旧图像识别档案。配置写入使用临时文件替换，并保留上一份 `.json.bak`。档案下拉不再显示内部预设标记。
+- **运行设置**：保存、重载和加载档案只应用一次设置，减少后台任务重复重启。启动时，状态栏不再提示已隐藏的旧图像识别开关。
+- **界面与说明**：修复总览热键值和档案名称不显示的问题。英文副标题可换行，容差范围完整显示，补齐添加和删除动作的翻译。同步更新中英文使用说明和教程。
 
 ---
 
@@ -425,11 +437,11 @@ This document records the major release history of Legendary Recoil Assistant. T
 
 ### Run The Release Build
 
-1. Download or copy `Legendary游戏助手v3.1.8.exe` to any folder.
+1. Download `LegendaryCSharp.exe` from [GitHub Releases](https://github.com/LegendaryGaoZheng/Cross-Game-Recoil-Control/releases/latest) to any folder.
 2. Right-click the `.exe` file and choose **Run as administrator**.
 3. After launch:
    - `PageDown`: toggles the hotkey-assisted features.
-   - `F2`: toggles image recognition independently.
+   - `F2` toggles custom rules, including Image Match rules. The hotkey master also controls whether these rules run.
    - Use the top-right `中文` / `English` selector to switch the UI language. The selection is saved.
    - The top-right `使用说明 / Guide` button opens the built-in guide for the current version.
 
@@ -457,8 +469,20 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 5. The generated executable is located at:
 
 ```text
-C:\Users\Legen\Desktop\LegendaryCSharp\bin\Release\net10.0-windows\win-x64\publish\LegendaryCSharp.exe
+publish\LegendaryCSharp.exe
 ```
+
+---
+
+## [v3.1.9]
+
+> This release fixes configuration saving, legacy profile imports, and layout issues in the Chinese and English interfaces.
+
+### Changes
+
+- **Settings and profiles**: Validate imported JSON while retaining support for legacy settings and image recognition profiles. Settings files are replaced through temporary files and keep a previous `.json.bak` copy. The profile dropdown excludes internal preset metadata.
+- **Runtime settings**: Apply settings once per save, reload, or profile load to avoid unnecessary background restarts. The startup status no longer refers to the hidden legacy image recognition switch.
+- **UI and guide**: Restore the missing master hotkey value and profile names. Wrap the English subtitle, show the full tolerance range, and translate the add and remove action buttons. Update both languages of the built-in and online guides.
 
 ---
 

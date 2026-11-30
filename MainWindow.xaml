@@ -1,7 +1,7 @@
 ﻿<Window x:Class="LegendaryCSharp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Legendary v3.1.8"
+        Title="Legendary v3.1.9"
         Icon="Assets/app.ico"
         Width="880"
         Height="660"
@@ -21,10 +21,11 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock Text="Legendary" Style="{StaticResource TitleText}" />
                 <TextBlock Text="热键、压枪、屏息、切枪、图像识别"
                            Style="{StaticResource SubtitleText}"
+                           TextWrapping="Wrap"
                            Margin="0,2,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -68,13 +69,14 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox x:Name="MasterHotkeyBox"
-                                         Height="30"
+                                         Height="34"
+                                         Padding="10,4"
                                          IsReadOnly="True"
                                          InputMethod.IsInputMethodEnabled="False"
                                          PreviewKeyDown="HotkeyBox_PreviewKeyDown" />
                                 <Button Grid.Column="1"
                                         Content="选择"
-                                        Height="30"
+                                        Height="34"
                                         Margin="6,0,0,0"
                                         Click="PickMasterHotkeyButton_Click" />
                             </Grid>
@@ -456,7 +458,7 @@
                                     </UniformGrid>
                                     <Grid Margin="0,6,0,0">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="90" />
+                                            <ColumnDefinition Width="Auto" MinWidth="90" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <Grid.RowDefinitions>
@@ -551,22 +553,6 @@
                                     <Button x:Name="SaveGeneralProfileButton" Content="保存" Height="30" Margin="4,0,0,0" Click="SaveGeneralProfileButton_Click" />
                                     <Button x:Name="LoadGeneralProfileButton" Content="加载" Height="30" Margin="4,0,0,0" Click="LoadGeneralProfileButton_Click" />
                                     <Button x:Name="DeleteGeneralProfileButton" Content="删除" Height="30" Margin="4,0,0,0" Click="DeleteGeneralProfileButton_Click" />
-                                </UniformGrid>
-                            </StackPanel>
-                        </GroupBox>
-
-                        <GroupBox Header="图像识别档案" Padding="14" Margin="0,0,0,12">
-                            <StackPanel>
-                                <ComboBox x:Name="ImageProfileBox"
-                                          Height="30"
-                                          Margin="0,0,0,8"
-                                          IsEditable="True"
-                                          IsTextSearchEnabled="False" />
-                                <UniformGrid Columns="4">
-                                    <Button x:Name="RefreshImageProfilesButton" Content="刷新" Height="30" Click="RefreshProfilesButton_Click" />
-                                    <Button x:Name="SaveImageProfileButton" Content="保存" Height="30" Margin="4,0,0,0" Click="SaveImageProfileButton_Click" />
-                                    <Button x:Name="LoadImageProfileButton" Content="加载" Height="30" Margin="4,0,0,0" Click="LoadImageProfileButton_Click" />
-                                    <Button x:Name="DeleteImageProfileButton" Content="删除" Height="30" Margin="4,0,0,0" Click="DeleteImageProfileButton_Click" />
                                 </UniformGrid>
                             </StackPanel>
                         </GroupBox>

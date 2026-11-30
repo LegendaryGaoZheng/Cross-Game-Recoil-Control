@@ -26,6 +26,8 @@ Profiles/
 # ── 程序在 exe 旁生成的本地配置 ──
 LegendaryCSharp.settings.json
 LegendaryCSharp.image-recognition.json
+LegendaryCSharp.settings.json.bak
+LegendaryCSharp.image-recognition.json.bak
 
 # ── 发行二进制走 GitHub Releases，不进源码 ──
 *.exe

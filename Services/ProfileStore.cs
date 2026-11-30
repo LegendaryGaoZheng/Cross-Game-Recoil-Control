@@ -5,6 +5,7 @@ namespace LegendaryCSharp.Services;
 
 public sealed class ProfileStore
 {
+    private const string BuiltInMarkerFileName = ".builtin-presets.json";
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private bool _legacyProfilesMigrated;
 
@@ -21,7 +22,7 @@ public sealed class ProfileStore
         Path.Combine(ProfileDirectory, "ImageRecognition");
 
     private string BuiltInMarkerPath =>
-        Path.Combine(ProfileDirectory, ".builtin-presets.json");
+        Path.Combine(ProfileDirectory, BuiltInMarkerFileName);
 
     /// <summary>
     /// 首次启动时把内置预设（见 <see cref="BuiltInProfiles"/>）写入 General 档案目录，让新用户可以直接选用。
@@ -174,8 +175,7 @@ public sealed class ProfileStore
     {
         MigrateLegacyProfiles();
         Directory.CreateDirectory(directory);
-        return Directory
-            .EnumerateFiles(directory, "*.json")
+        return EnumerateProfileFiles(directory)
             .Select(Path.GetFileNameWithoutExtension)
             .Where(name => !string.IsNullOrWhiteSpace(name))
             .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
@@ -229,7 +229,7 @@ public sealed class ProfileStore
         CopyProfileFiles(Path.Combine(sourceDirectory, "General"), GeneralProfileDirectory);
         CopyProfileFiles(Path.Combine(sourceDirectory, "ImageRecognition"), ImageRecognitionProfileDirectory);
 
-        foreach (var file in Directory.EnumerateFiles(sourceDirectory, "*.json"))
+        foreach (var file in EnumerateProfileFiles(sourceDirectory))
         {
             try
             {
@@ -269,7 +269,7 @@ public sealed class ProfileStore
         }
 
         Directory.CreateDirectory(targetDirectory);
-        foreach (var file in Directory.EnumerateFiles(sourceDirectory, "*.json"))
+        foreach (var file in EnumerateProfileFiles(sourceDirectory))
         {
             var targetPath = Path.Combine(targetDirectory, Path.GetFileName(file));
             if (File.Exists(targetPath))
@@ -280,6 +280,10 @@ public sealed class ProfileStore
             File.Copy(file, targetPath);
         }
     }
+
+    private static IEnumerable<string> EnumerateProfileFiles(string directory) =>
+        Directory.EnumerateFiles(directory, "*.json")
+            .Where(path => !string.Equals(Path.GetFileName(path), BuiltInMarkerFileName, StringComparison.OrdinalIgnoreCase));
 
     private AppSettings? LoadLegacyProfile(string name)
     {

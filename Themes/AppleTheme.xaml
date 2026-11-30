@@ -261,6 +261,28 @@
         </Setter>
     </Style>
 
+    <!-- 可编辑 ComboBox 内的文本框：极简样式。若继承默认 TextBox 隐式样式（带边框+MinHeight32），
+         会在 Height=30 的档案下拉里被挤成一条细线、看不到选中名称，所以这里只保留内容宿主。 -->
+    <Style x:Key="ComboEditableTextBox" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{StaticResource LabelBrush}" />
+        <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Hidden" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ComboBox">
         <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
         <Setter Property="FontSize" Value="14" />
@@ -290,7 +312,7 @@
                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                           Margin="{TemplateBinding Padding}"
                                           VerticalAlignment="Center" HorizontalAlignment="Left" />
-                        <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Visibility="Collapsed"
+                        <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{StaticResource ComboEditableTextBox}" Visibility="Collapsed"
                                  Margin="{TemplateBinding Padding}" Background="Transparent"
                                  VerticalContentAlignment="Center" Focusable="True"
                                  IsReadOnly="{TemplateBinding IsReadOnly}" />

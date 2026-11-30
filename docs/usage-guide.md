@@ -1,4 +1,4 @@
-# Legendary v3.1.5 使用教程
+# Legendary v3.1.9 使用教程
 
 本文档是项目的主使用教程。README 继续保留版本更新记录，这里集中说明每个功能怎么配置、怎么保存、怎么排查。
 
@@ -23,7 +23,7 @@
 1. 找到发行版 exe：
 
 ```text
-bin\Release\net10.0-windows\win-x64\publish\LegendaryCSharp.exe
+publish\LegendaryCSharp.exe
 ```
 
 2. 右键 exe，选择“以管理员身份运行”。
@@ -62,7 +62,7 @@ LegendaryCSharp.image-recognition.json
 
 - 默认热键：`PageDown`
 - 作用范围：压枪、屏息、半自动、31切枪这些热键辅助
-- 不影响图像识别；图像识别只看“自动触发”和 `F2`
+- 关闭时也会暂停自定义规则，包括图像识别类规则。
 
 如果要改总开关热键：
 
@@ -79,11 +79,9 @@ LegendaryCSharp.image-recognition.json
 
 每个功能右侧都有“配置”按钮，点击会跳到对应配置页。
 
-### 图像识别区域
+### 自定义规则开关
 
-- “自动触发”：图像识别主开关。
-- `F2`：图像识别独立热键开关。
-- 热键总开关关闭时，图像识别仍可继续运行。
+`F2` 切换“启用自定义规则”，同时影响持续类、触发类和图像识别类。规则运行还要求热键总开关处于开启状态。
 
 ## 压枪
 
@@ -194,118 +192,15 @@ LegendaryCSharp.image-recognition.json
 
 ## 图像识别
 
-![图像识别](images/image-recognition.png)
+图像识别设置位于“自定义规则”页。在“规则类型”中选择“图像识别类”即可看到搜索区域、目标颜色、容差、连续命中、冷却和扫描间隔。容差范围为 0–255，0 只匹配相同 RGB 颜色。规则编辑器的“取色”会直接填入当前草稿的目标颜色。
 
-图像识别用于在指定屏幕区域内查找目标颜色。它和热键辅助总开关分开。
-
-启动条件：
-
-```text
-总览里勾选“自动触发”
-+ F2 图像识别开关开启
-+ 目标颜色格式正确
-+ 搜索区域有效
-```
-
-### 搜索区域
-
-搜索区域由 `X1`、`Y1`、`X2`、`Y2` 决定。
-
-- 区域越小，扫描压力越低。
-- 区域越大，截图和逐像素搜索耗时越高。
-- 可以点“框选区域”直接用鼠标选择范围。
-
-### 目标颜色
-
-目标颜色格式示例：
-
-```text
-0xEDC864
-EDC864
-```
-
-当前版本已经删除“使用目标颜色”勾选项。只要启用图像识别，就固定使用“目标颜色”框里的颜色。
-
-### 取色
-
-1. 点“取色”。
-2. 在放大窗口里移动鼠标。
-3. 红框中心就是当前取色像素。
-4. 点击后，颜色会出现在旁边的小框里。
-5. 如果要用这个颜色，需要手动复制到“目标颜色”输入框。
-
-这样设计是为了避免误点后直接覆盖目标颜色。
-
-### 容差
-
-容差范围是：
-
-```text
-0 - 255
-```
-
-- `0` 最严格，只匹配完全一致的颜色。
-- 数值越大，允许的 RGB 差异越大。
-- 如果扫描中但没有命中，可以适当提高容差。
-
-### 空闲轮询（原“间隔”）
-
-单位毫秒，当前输入范围会被限制在：
-
-```text
-20 - 2000
-```
-
-注意：自帧驱动捕获改造后，此项**不再影响游戏内反应速度**——截图后端（DXGI Desktop Duplication）会在桌面合成出新一帧时立即唤醒检测，目标一出现就被捕获，与此值无关。它现在只决定**画面静止时多久重扫一次**：越小越费 CPU，越大越省；只有在 DXGI 不可用、回退到 GDI 时，它才重新变回真正的轮询周期。
-
-### 连续命中
-
-连续命中表示需要连续命中多少次才触发。
-
-- `1`：最直接，适合先测试是否能触发。
-- `2` 或 `3`：更稳，但反应会更慢。
-
-### 触发方式
-
-| 模式 | 说明 |
-| --- | --- |
-| Tap | 点击一次发送键 |
-| Down | 按下发送键 |
-| Up | 抬起发送键 |
-| Auto | 根据当前按键状态自动处理 |
-
-### 冷却(ms)
-
-冷却用于限制两次触发之间的最小间隔。
-
-- 如果需要测试响应速度，先设为 `0`。
-- 如果容易重复触发，再增加冷却。
-
-### 调试日志
-
-勾选“调试日志”后，程序会显示扫描、命中和触发状态。  
-调试日志适合排查问题，不建议长时间开启。
-
-### 诊断
-
-点“诊断”后，程序会保存实际读取到的搜索区域截图：
-
-```text
-image-diagnostic.png
-```
-
-如果诊断图不是你预期的区域，说明区域坐标或截图读取方式需要检查。
+`F2` 控制整组自定义规则。图像识别类规则与其他自定义规则一样，运行时需要同时开启热键总开关和“启用自定义规则”。
 
 ## 配置档案与日志
 
 ![配置档案与日志](images/profiles-log.png)
 
-配置档案分两类：
-
-| 档案类型 | 保存内容 |
-| --- | --- |
-| 通用档案 | 压枪、屏息、半自动、31切枪等热键辅助参数 |
-| 图像识别档案 | 搜索区域、目标颜色、容差、发送键、触发方式等 |
+通用档案保存热键辅助参数和自定义规则。上图为旧版界面。旧图像识别档案可以通过“导入配置”读取，文件通常位于 `%APPDATA%\Legendary\Profiles\ImageRecognition` 或旧版 exe 同目录的 `Profiles\ImageRecognition`。
 
 ### 保存档案
 
@@ -327,12 +222,14 @@ image-diagnostic.png
 
 ### 导入 / 导出配置文件
 
-这组按钮用于整套配置的备份和迁移，和上面的“通用档案 / 图像识别档案”不同。
+这组按钮用于整套配置的备份和迁移。导入旧的单项档案前，先导出当前整套配置。
 
 1. 点“导出配置”，程序会把当前通用设置和图像识别设置保存成一个 JSON 文件。
 2. 点“导入配置”，选择之前导出的 JSON 文件。
 3. 导入后程序会写回当前配置、刷新界面、重新注册热键，并立即应用运行参数。
 4. 导入也兼容旧的完整配置 JSON、通用配置 JSON 和图像识别配置 JSON。
+
+导入会先验证文件。每个被替换的配置文件会在 exe 同目录留下一份 `.json.bak`。恢复时先退出程序，再用备份文件替换对应的 `.json`。
 
 ### 运行信息
 
@@ -359,7 +256,7 @@ cd C:\Users\Legen\Desktop\LegendaryCSharp
 生成位置：
 
 ```text
-C:\Users\Legen\Desktop\LegendaryCSharp\bin\Release\net10.0-windows\win-x64\publish\LegendaryCSharp.exe
+publish\LegendaryCSharp.exe
 ```
 
 如果你的系统 PATH 里有 dotnet，也可以直接用：
@@ -383,12 +280,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 ### 图像识别没启动
 
-优先检查：
-
-- 总览里“自动触发”是否勾选。
-- `F2` 图像识别开关是否开启。
-- 状态栏是否显示“识别扫描中”。
-- 目标颜色格式是否正确。
+确认热键总开关和“启用自定义规则”都处于开启状态，并检查“已添加的规则”列表。
 
 ### 图像识别扫描中但不触发
 
@@ -399,7 +291,6 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 - 容差是否过低。
 - 连续命中是否过高。
 - 冷却是否过大。
-- 是否打开了“诊断”查看实际截图。
 
 ### 图像识别反应比间隔慢
 
@@ -411,16 +302,6 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 - 触发冷却
 - 输入发送和目标程序响应
 - Windows 调度误差
-
-如果只是排查性能，建议临时使用：
-
-```text
-间隔：20
-连续命中：1
-冷却：0
-调试日志：关
-搜索区域：尽量小
-```
 
 ### 加载档案后按钮变成“已加载”且不能点
 
@@ -441,7 +322,7 @@ obj/
 
 ---
 
-# Legendary v3.1.5 Usage Guide
+# Legendary v3.1.9 Usage Guide
 
 This is the main usage guide for the project. The README keeps the release history, while this document focuses on configuration, saving, and troubleshooting.
 
@@ -466,7 +347,7 @@ Use this project only in local, authorized, or training environments. Different 
 1. Find the release executable:
 
 ```text
-bin\Release\net10.0-windows\win-x64\publish\LegendaryCSharp.exe
+publish\LegendaryCSharp.exe
 ```
 
 2. Right-click the exe and choose **Run as administrator**.
@@ -505,7 +386,7 @@ The overview page is used to quickly toggle major features and jump to configura
 
 - Default hotkey: `PageDown`
 - Scope: recoil, breath hold, semi-auto, and 31 swap.
-- It does not affect image recognition. Image recognition only depends on `Auto Trigger` and `F2`.
+- Turning it off also pauses custom rules, including Image Match rules.
 
 To change the master hotkey:
 
@@ -522,11 +403,9 @@ To change the master hotkey:
 
 Each feature has a `配置 / Config` button on the right. Click it to jump to the corresponding settings page.
 
-### Image Recognition Area
+### Custom Rules Switch
 
-- `自动触发 / Auto Trigger`: main switch for image recognition.
-- `F2`: independent image recognition hotkey switch.
-- Image recognition can keep running even when the hotkey master is off.
+`F2` toggles Enable custom rules for Continuous, Trigger, and Image Match rules. Custom rules also require the hotkey master to be on.
 
 ## Recoil
 
@@ -638,119 +517,15 @@ There is an internal trigger interval guard to avoid repeated triggers caused by
 
 ## Image Recognition
 
-![Image Recognition](images/image-recognition.png)
+Image recognition settings are on the Custom Rules tab. Choose Image Match under Rule Type to view the search region, target color, tolerance, hit streak, cooldown, and scan interval. Tolerance ranges from 0 to 255. A value of 0 requires an exact RGB match. Pick Color fills the target color in the rule draft.
 
-Image recognition searches for the target color inside the specified screen region. It is separate from the hotkey master.
-
-Trigger conditions:
-
-```text
-Auto Trigger is checked in Overview
-+ F2 image recognition switch is on
-+ Target color format is valid
-+ Search region is valid
-```
-
-### Search Region
-
-The search region is defined by `X1`, `Y1`, `X2`, and `Y2`.
-
-- Smaller regions reduce scanning pressure.
-- Larger regions increase screenshot and pixel-search time.
-- You can click `框选区域 / Select Region` to select the range directly with the mouse.
-
-### Target Color
-
-Target color format examples:
-
-```text
-0xEDC864
-EDC864
-```
-
-The current version has removed the `Use Target Color` checkbox. When image recognition is enabled, it always uses the value in `Target Color`.
-
-### Pick Color
-
-1. Click `取色 / Pick Color`.
-2. Move the mouse inside the magnifier window.
-3. The center of the red box is the current picked pixel.
-4. After clicking, the color appears in the small extracted-color field.
-5. To use that color, copy it manually into the `Target Color` input.
-
-This prevents accidental color picking from overwriting the active target color directly.
-
-### Tolerance
-
-Tolerance range:
-
-```text
-0 - 255
-```
-
-- `0` is the strictest and only matches the exact color.
-- Higher values allow larger RGB differences.
-- If recognition is scanning but not matching, raise tolerance gradually.
-
-### Idle Poll (formerly "Interval")
-
-Measured in milliseconds. The current input range is clamped to:
-
-```text
-20 - 2000
-```
-
-Since the frame-driven capture rework, this **no longer affects in-game reaction speed** — the capture backend (DXGI Desktop Duplication) wakes detection the instant the desktop composites a new frame, so the target is caught as soon as it appears, independent of this value. It now only sets **how often the screen is re-scanned while static**: smaller costs more idle CPU, larger costs less. It becomes a real poll period again only on the GDI fallback when DXGI is unavailable.
-
-### Hit Streak
-
-Hit Streak means how many consecutive matches are required before triggering.
-
-- `1`: most direct, useful for testing whether triggering works.
-- `2` or `3`: more stable, but slower.
-
-### Trigger Mode
-
-| Mode | Description |
-| --- | --- |
-| Tap | Clicks the send key once. |
-| Down | Presses the send key down. |
-| Up | Releases the send key. |
-| Auto | Handles the key according to current key state. |
-
-### Cooldown (ms)
-
-Cooldown limits the minimum interval between two triggers.
-
-- For response testing, set it to `0` first.
-- If repeated triggers happen too easily, increase cooldown.
-
-### Debug Log
-
-When `调试日志 / Debug Log` is checked, the program shows scanning, match, and trigger status.
-
-Debug logging is useful for troubleshooting, but it is not recommended for long continuous sessions.
-
-### Diagnose
-
-Click `诊断 / Diagnose` to save the actual captured search-region screenshot:
-
-```text
-image-diagnostic.png
-```
-
-If the diagnostic image is not the expected region, check region coordinates or the screenshot capture method.
+`F2` controls all custom rules. Image Match rules also require both the hotkey master and Enable custom rules to be on.
 
 ## Profiles And Logs
 
 ![Profiles And Logs](images/profiles-log.png)
 
-Profiles are separated into two types:
-
-| Profile Type | Saved Content |
-| --- | --- |
-| General Profile | Recoil, breath hold, semi-auto, 31 swap, and other hotkey-assisted parameters. |
-| Image Recognition Profile | Search region, target color, tolerance, send key, trigger mode, and related image-recognition settings. |
+General profiles store hotkey-assisted settings and custom rules. The screenshot shows an older version. Import Config can read legacy image recognition profiles, usually found in `%APPDATA%\Legendary\Profiles\ImageRecognition` or in `Profiles\ImageRecognition` beside the older executable.
 
 ### Save Profile
 
@@ -772,12 +547,14 @@ Profiles are separated into two types:
 
 ### Import / Export Configuration File
 
-These buttons are for full configuration backup and migration. They are different from the separate general and image recognition profiles above.
+These buttons are for full configuration backup and migration. Export your current configuration before importing an older partial profile.
 
 1. Click `导出配置 / Export Config` to save the current general settings and image recognition settings into one JSON file.
 2. Click `导入配置 / Import Config`, then select a previously exported JSON file.
 3. After import, the app writes the values back to the current settings, refreshes the UI, registers hotkeys again, and applies runtime settings immediately.
 4. Import also supports older full settings JSON files, general settings JSON files, and image recognition settings JSON files.
+
+Import validates the file before saving. Each replaced settings file keeps a `.json.bak` copy beside the executable. To restore a backup, close the app and replace the corresponding `.json` with that backup.
 
 ### Runtime Info
 
@@ -804,7 +581,7 @@ cd C:\Users\Legen\Desktop\LegendaryCSharp
 Output path:
 
 ```text
-C:\Users\Legen\Desktop\LegendaryCSharp\bin\Release\net10.0-windows\win-x64\publish\LegendaryCSharp.exe
+publish\LegendaryCSharp.exe
 ```
 
 If `dotnet` is available in your system PATH, you can also use:
@@ -828,12 +605,7 @@ Check first:
 
 ### Image Recognition Does Not Start
 
-Check first:
-
-- Whether `自动触发 / Auto Trigger` is checked in Overview.
-- Whether the `F2` image recognition switch is on.
-- Whether the status bar shows recognition scanning.
-- Whether the target color format is valid.
+Check that the hotkey master and Enable custom rules are both on, and that the rule appears in the added rules list.
 
 ### Image Recognition Scans But Does Not Trigger
 
@@ -844,7 +616,6 @@ Check first:
 - Whether tolerance is too low.
 - Whether hit streak is too high.
 - Whether cooldown is too large.
-- Whether you have used `诊断 / Diagnose` to inspect the actual screenshot.
 
 ### Image Recognition Is Slower Than The Interval
 
@@ -856,16 +627,6 @@ Interval is not final reaction time. Final time also includes:
 - Trigger cooldown
 - Input sending and target-program response
 - Windows scheduling variance
-
-For performance testing, temporarily use:
-
-```text
-Interval: 20
-Hit Streak: 1
-Cooldown: 0
-Debug Log: Off
-Search Region: As small as practical
-```
 
 ### After Loading A Profile, The Button Gets Stuck As Loaded
 

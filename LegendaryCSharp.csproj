@@ -11,10 +11,10 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>3.1.8</Version>
-    <AssemblyVersion>3.1.8.0</AssemblyVersion>
-    <FileVersion>3.1.8.0</FileVersion>
-    <Product>Legendary v3.1.8</Product>
+    <Version>3.1.9</Version>
+    <AssemblyVersion>3.1.9.0</AssemblyVersion>
+    <FileVersion>3.1.9.0</FileVersion>
+    <Product>Legendary v3.1.9</Product>
   </PropertyGroup>
 
   <!-- 让 dotnet publish 默认输出到仓库根目录下的 publish\（路径更浅、好找）；

@@ -57,8 +57,8 @@ public partial class MainWindow : Window
         _inputHook.KeyChanged += InputHook_KeyChanged;
         _inputHook.MouseButtonChanged += InputHook_MouseButtonChanged;
         _inputHook.MouseWheel += InputHook_MouseWheel;
-        _runtime.ApplySettings(_settings);
         LoadSettingsIntoUi();
+        ApplyRuntimeSettings();
         _profiles.SeedBuiltInProfiles();
         RefreshProfiles();
         Log(Localization.T("Status.ProgramStarted"));
@@ -132,7 +132,6 @@ public partial class MainWindow : Window
         RefreshRuleList();
         ApplyLanguage();
         StatusText.Text = AppSettings.SettingsSummary;
-        ApplyRuntimeSettings();
         UpdateTrajectoryPreview();
     }
 
@@ -413,9 +412,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        _settings = settings;
-        _settings.Save();
+        if (!TrySaveCurrentSettings(settings))
+        {
+            return;
+        }
+
         LoadSettingsIntoUi();
+        ApplyRuntimeSettings();
         RegisterHotkeys();
         ShowButtonFeedback(SaveButton, Localization.T("Status.Saved"));
         SetStatus(Localization.Format("Status.SaveComplete", DateTime.Now.ToString("HH:mm:ss")));
@@ -425,8 +428,8 @@ public partial class MainWindow : Window
     private void ReloadButton_Click(object sender, RoutedEventArgs e)
     {
         _settings = AppSettings.Load();
-        _runtime.ApplySettings(_settings);
         LoadSettingsIntoUi();
+        ApplyRuntimeSettings();
         RegisterHotkeys();
         ShowButtonFeedback(ReloadButton, Localization.T("Status.Reloaded"));
         SetStatus(Localization.Format("Status.ReloadComplete", DateTime.Now.ToString("HH:mm:ss")));
@@ -470,10 +473,10 @@ public partial class MainWindow : Window
                 return;
             }
 
+            importedSettings.Save();
             _settings = importedSettings;
-            Localization.SetLanguage(_settings.Language);
-            _settings.Save();
             LoadSettingsIntoUi();
+            ApplyRuntimeSettings();
             RegisterHotkeys();
             RefreshProfiles();
             ShowButtonFeedback(ImportConfigButton, Localization.T("Status.Loaded"));
@@ -560,8 +563,8 @@ public partial class MainWindow : Window
         }
 
         _settings.Save();
-        _runtime.ApplySettings(_settings);
         LoadSettingsIntoUi();
+        ApplyRuntimeSettings();
         RegisterHotkeys();
         RefreshProfiles(name, null);
         ShowButtonFeedback(LoadGeneralProfileButton, Localization.T("Status.Loaded"));
@@ -581,64 +584,6 @@ public partial class MainWindow : Window
         RefreshProfiles();
         ShowButtonFeedback(DeleteGeneralProfileButton, Localization.T("Status.Deleted"));
         Log(Localization.Format("Profile.GeneralDeleted", name));
-    }
-
-    private void SaveImageProfileButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (!TryReadImageSettingsFromUi(out var settings))
-        {
-            return;
-        }
-
-        var name = GetProfileName(ImageProfileBox);
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            SetStatus(Localization.T("Profile.EnterImage"));
-            return;
-        }
-
-        _profiles.SaveImageRecognitionProfile(name, settings);
-        RefreshProfiles(null, name);
-        ShowButtonFeedback(SaveImageProfileButton, Localization.T("Status.Saved"));
-        Log(Localization.Format("Profile.ImageSaved", name));
-    }
-
-    private void LoadImageProfileButton_Click(object sender, RoutedEventArgs e)
-    {
-        var name = GetProfileName(ImageProfileBox);
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            SetStatus(Localization.T("Profile.SelectImage"));
-            return;
-        }
-
-        if (!_profiles.LoadImageRecognitionProfile(name, _settings))
-        {
-            SetStatus(Localization.T("Profile.ImageMissing"));
-            return;
-        }
-
-        _settings.Save();
-        _runtime.ApplySettings(_settings);
-        LoadSettingsIntoUi();
-        RefreshProfiles(null, name);
-        ShowButtonFeedback(LoadImageProfileButton, Localization.T("Status.Loaded"));
-        Log(Localization.Format("Profile.ImageLoaded", name));
-    }
-
-    private void DeleteImageProfileButton_Click(object sender, RoutedEventArgs e)
-    {
-        var name = GetProfileName(ImageProfileBox);
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            SetStatus(Localization.T("Profile.SelectImage"));
-            return;
-        }
-
-        _profiles.DeleteImageRecognitionProfile(name);
-        RefreshProfiles();
-        ShowButtonFeedback(DeleteImageProfileButton, Localization.T("Status.Deleted"));
-        Log(Localization.Format("Profile.ImageDeleted", name));
     }
 
     private void HelpButton_Click(object sender, RoutedEventArgs e)
@@ -1239,49 +1184,59 @@ public partial class MainWindow : Window
 
     private void SaveCurrentSettings(string message)
     {
-        if (!TryReadSettingsFromUi(out var settings))
+        if (!TryReadSettingsFromUi(out var settings) || !TrySaveCurrentSettings(settings))
         {
             return;
         }
 
-        _settings = settings;
-        _settings.Save();
+        LoadSettingsIntoUi();
         ApplyRuntimeSettings();
         RegisterHotkeys();
-        LoadSettingsIntoUi();
         SetStatus(FormatTimedStatus(message));
         Log(message);
     }
 
     private void SaveCurrentGeneralSettings(string message)
     {
-        if (!TryReadGeneralSettingsFromUi(out var settings))
+        if (!TryReadGeneralSettingsFromUi(out var settings) || !TrySaveCurrentSettings(settings))
         {
             return;
         }
 
-        _settings = settings;
-        _settings.Save();
+        LoadSettingsIntoUi();
         ApplyRuntimeSettings();
         RegisterHotkeys();
-        LoadSettingsIntoUi();
         SetStatus(FormatTimedStatus(message));
         Log(message);
     }
 
     private void SaveCurrentImageSettings(string message)
     {
-        if (!TryReadImageSettingsFromUi(out var settings))
+        if (!TryReadImageSettingsFromUi(out var settings) || !TrySaveCurrentSettings(settings))
         {
             return;
         }
 
-        _settings = settings;
-        _settings.Save();
-        ApplyRuntimeSettings();
         LoadSettingsIntoUi();
+        ApplyRuntimeSettings();
         SetStatus(FormatTimedStatus(message));
         Log(message);
+    }
+
+    private bool TrySaveCurrentSettings(AppSettings settings)
+    {
+        try
+        {
+            settings.Save();
+            _settings = settings;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(Localization.Format("Config.SaveError", ex.Message));
+            Log(ex.ToString());
+            return false;
+        }
     }
 
     private static string FormatTimedStatus(string message)
@@ -1335,7 +1290,6 @@ public partial class MainWindow : Window
     private void RefreshProfiles(string? selectGeneralName = null, string? selectImageName = null)
     {
         RefreshProfileBox(GeneralProfileBox, _profiles.ListGeneralProfiles(), selectGeneralName);
-        RefreshProfileBox(ImageProfileBox, _profiles.ListImageRecognitionProfiles(), selectImageName);
     }
 
     private static void RefreshProfileBox(
@@ -1447,9 +1401,16 @@ public partial class MainWindow : Window
     {
         _runtime.ApplySettings(_settings);
         _ruleEngine.ApplySettings(_settings);
-        _imageMonitor.ApplySettings(_settings);
+        if (_settings.ImageRecognitionEnabled)
+        {
+            _imageMonitor.ApplySettings(_settings);
+        }
+        else
+        {
+            _imageMonitor.Stop();
+        }
+
         UpdateImageDebugOverlayVisibility();
-        UpdateTrajectoryPreview();
     }
 
     private void ImageMonitor_MatchFound(object? sender, ImageRecognitionEventArgs e)

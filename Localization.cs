@@ -111,11 +111,11 @@ public static class Localization
 
     private static readonly Dictionary<string, LocalizedText> Strings = new()
     {
-        ["App.Title"] = new("Legendary v3.1.8", "Legendary v3.1.8"),
+        ["App.Title"] = new("Legendary v3.1.9", "Legendary v3.1.9"),
         ["App.Subtitle"] = new("热键、压枪、屏息、切枪、图像识别", "Hotkeys, recoil, breath hold, quick swap, image recognition"),
         ["Ui.Language"] = new("语言", "Language"),
         ["Ui.Help"] = new("使用说明", "Guide"),
-        ["Ui.HelpTitle"] = new("使用说明 v3.1.8", "Usage Guide v3.1.8"),
+        ["Ui.HelpTitle"] = new("使用说明 v3.1.9", "Usage Guide v3.1.9"),
         ["Ui.SaveAll"] = new("保存全部", "Save All"),
         ["Ui.Reload"] = new("重载", "Reload"),
         ["Ui.Close"] = new("关闭", "Close"),
@@ -271,6 +271,8 @@ public static class Localization
         ["Rule.NameImage"] = new("图像 → {0}个动作", "Image → {0} action(s)"),
         ["Rule.ActionsHint"] = new("动作（可加多个：同时触发→延迟都填 0；错峰触发→填不同延迟）", "Actions (add several: fire together → all delays 0; stagger → different delays)"),
         ["Rule.ActionTargets"] = new("目标键", "Target key"),
+        ["Rule.AddAction"] = new("添加动作", "Add action"),
+        ["Rule.RemoveAction"] = new("删除动作", "Remove action"),
         ["Rule.F2OnStatus"] = new("自定义规则已开启 (F2)", "Custom rules ON (F2)"),
         ["Rule.F2OffStatus"] = new("自定义规则已关闭 (F2)", "Custom rules OFF (F2)"),
         ["Rule.F2On"] = new("F2：自定义规则开启", "F2: custom rules enabled"),
@@ -306,6 +308,7 @@ public static class Localization
         ["Config.ImportFailed"] = new("导入失败：配置文件无效或无法读取", "Import failed: invalid or unreadable configuration file"),
         ["Config.ImportError"] = new("导入失败：{0}", "Import failed: {0}"),
         ["Config.ExportError"] = new("导出失败：{0}", "Export failed: {0}"),
+        ["Config.SaveError"] = new("保存失败：{0}", "Save failed: {0}"),
         ["ColorPicker.Cancelled"] = new("已取消取色", "Color picking cancelled"),
         ["ColorPicker.Source"] = new("放大镜", "Loupe"),
         ["ColorPicker.Status"] = new("取色 {0} @ {1},{2}", "Picked {0} @ {1},{2}"),

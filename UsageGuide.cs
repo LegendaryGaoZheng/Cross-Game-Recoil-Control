@@ -6,7 +6,7 @@ public static class UsageGuide
 
     private const string ChineseText =
         """
-        使用说明 v3.1.8
+        使用说明 v3.1.9
 
         语言
         - 主窗口右上角可以选择中文或 English。
@@ -15,7 +15,7 @@ public static class UsageGuide
 
         热键辅助总开关
         - PageDown：开关热键辅助。
-        - 热键总开关关掉后，压枪、屏息、半自动、31切枪都会停。
+        - 热键总开关关闭时，热键辅助和自定义规则都暂停。
         - 改完参数点“保存全部”，或在当前页单独保存。
 
         压枪 / 屏息 / 31
@@ -24,32 +24,21 @@ public static class UsageGuide
         - 半自动：按住侧触发键和左键时，按射速节奏工作。
         - 31切枪：滚轮下触发。
 
-        图像识别
-        - 两个地方要开：自动触发、F2。
-        - F2 只管图像识别；热键辅助总开关不影响图像识别。
-        - “框选区域”用来定搜索范围，区域越小越稳。
-        - “取色”里红框内就是当前像素。
-        - “取色”只把颜色放进旁边的小框，不会改目标颜色。
-        - 想用取到的颜色，手动复制到“目标颜色”。
-        - “诊断”会保存程序实际读到的搜索区域，文件名是 image-diagnostic.png。
-        - 容差是 0-255。0 最严，255 最宽。
-        - 先用连续命中 1 测触发；误触多了再改成 2 或 3。
-        - Tap 是点击，Down 是按下，Up 是抬起，Auto 会按当前按键状态处理。
-        - 打开“调试日志”可以看扫描、命中、触发状态。
-        - 空闲轮询（原“间隔”）不再影响游戏内反应速度：目标出现时会被新帧立即唤醒。它只决定画面静止时多久重扫一次——越小越费 CPU，越大越省；只有在 DXGI 不可用、回退到 GDI 时，它才重新变回真正的轮询周期。游戏卡顿就先缩小区域。
+        自定义规则与图像识别
+        - F2 切换“启用自定义规则”，同时影响持续类、触发类和图像识别类。
+        - 自定义规则运行时，热键总开关和“启用自定义规则”都要开启。
+        - 图像识别设置位于“自定义规则”页的“图像识别类”。
 
         档案
-        - 通用档案：压枪、屏息、半自动、31切枪这些参数。
-        - 图像识别档案：区域、颜色、容差、发送键、触发方式。
+        - 通用档案保存热键辅助参数与自定义规则。
+        - 旧图像识别档案可以通过“导入配置”读取。导入旧档案前先导出当前整套配置。
         - 档案保存到 Windows 用户数据目录，旧版 exe 旁边的 Profiles 会自动迁移。
         - 导出配置会把当前通用设置和图像识别设置打包成一个 JSON 文件，方便备份或换电脑。
-        - 导入配置会读取导出的 JSON 并写回当前配置，界面和运行参数会立刻刷新。
+        - 导入配置验证通过后才会写回当前配置并刷新界面。更新前的配置文件保存在 exe 同目录的 .json.bak 文件中。
         - 保存、加载、删除按钮会短暂显示结果，然后自动恢复。
 
         没反应先看这里
-        - 状态栏有没有“识别扫描中”。
-        - 没启动就看自动触发和 F2。
-        - 扫描中但不触发，就提高容差、缩小区域、重取目标颜色。
+        - 自定义规则未运行时，检查热键总开关和“启用自定义规则”。
         - 热键没反应，试试管理员身份运行。
 
         维护
@@ -60,7 +49,7 @@ public static class UsageGuide
 
     private const string EnglishText =
         """
-        Usage Guide v3.1.8
+        Usage Guide v3.1.9
 
         Language
         - Use the selector in the top-right corner to switch between Chinese and English.
@@ -69,7 +58,7 @@ public static class UsageGuide
 
         Hotkey Master
         - PageDown toggles the hotkey-assisted features.
-        - When the master switch is off, recoil, breath hold, semi-auto, and 31 swap stop.
+        - Turning off the hotkey master pauses hotkey-assisted features and custom rules.
         - After changing settings, click Save All or the save button on the current page.
 
         Recoil / Breath / 31
@@ -78,32 +67,21 @@ public static class UsageGuide
         - Semi-auto: while the side trigger and left click are held, it follows the fire-rate rhythm.
         - 31 swap: triggered by mouse wheel down.
 
-        Image Recognition
-        - Two switches must be on: Auto Trigger and F2.
-        - F2 only controls image recognition; the hotkey master does not affect it.
-        - Select Region defines the search area. A smaller area is usually steadier and lighter.
-        - In Pick Color, the red box marks the actual target pixel.
-        - Pick Color only writes the color into the extracted-color box; it does not overwrite Target Color.
-        - To use the picked color, copy it into Target Color manually.
-        - Diagnose saves the actual captured search area as image-diagnostic.png.
-        - Tolerance is 0-255. 0 is strict; 255 is widest.
-        - Start with Hit Streak 1 while testing, then raise it to 2 or 3 if false triggers happen.
-        - Tap clicks once, Down presses, Up releases, and Auto reacts to the current key state.
-        - Debug Log shows scanning, matching, and trigger status.
-        - Idle Poll (formerly "Interval") no longer affects in-game reaction speed — a new frame wakes detection the instant the target appears. It only sets how often the screen is re-scanned while static (smaller = more idle CPU, larger = less); it becomes a real poll period again only on the GDI fallback when DXGI is unavailable. If the game stutters, shrink the region first.
+        Custom Rules and Image Recognition
+        - F2 toggles Enable custom rules for Continuous, Trigger, and Image Match rules.
+        - Custom rules require both the hotkey master and Enable custom rules to be on.
+        - Image recognition settings are under Custom Rules > Image Match.
 
         Profiles
-        - General profiles store recoil, breath hold, semi-auto, and 31 swap parameters.
-        - Image profiles store region, color, tolerance, send key, and trigger mode.
+        - General profiles store hotkey-assisted settings and custom rules.
+        - Import Config can read legacy image recognition profiles. Export your full current configuration before importing a legacy profile.
         - Profiles are saved in the Windows user data folder. Legacy Profiles beside the exe are migrated automatically.
         - Export Config packages the current general settings and image recognition settings into one JSON file for backup or migration.
-        - Import Config reads that JSON back into the current settings, then refreshes the UI and runtime settings immediately.
+        - Import Config validates the file before saving and refreshing the UI. The previous copies of changed settings files are stored beside the executable as .json.bak files.
         - Save, Load, and Delete buttons show a short result and then return to normal.
 
         Troubleshooting
-        - Check whether the status bar says recognition is scanning.
-        - If recognition is not started, check Auto Trigger and F2.
-        - If it scans but does not trigger, raise tolerance, shrink the region, or pick the target color again.
+        - If custom rules are inactive, check the hotkey master and Enable custom rules.
         - If hotkeys do not work, try running as administrator.
 
         Maintenance
