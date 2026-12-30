@@ -111,11 +111,11 @@ public static class Localization
 
     private static readonly Dictionary<string, LocalizedText> Strings = new()
     {
-        ["App.Title"] = new("Legendary v3.1.9", "Legendary v3.1.9"),
+        ["App.Title"] = new("Legendary v3.1.10", "Legendary v3.1.10"),
         ["App.Subtitle"] = new("热键、压枪、屏息、切枪、图像识别", "Hotkeys, recoil, breath hold, quick swap, image recognition"),
         ["Ui.Language"] = new("语言", "Language"),
         ["Ui.Help"] = new("使用说明", "Guide"),
-        ["Ui.HelpTitle"] = new("使用说明 v3.1.9", "Usage Guide v3.1.9"),
+        ["Ui.HelpTitle"] = new("使用说明 v3.1.10", "Usage Guide v3.1.10"),
         ["Ui.SaveAll"] = new("保存全部", "Save All"),
         ["Ui.Reload"] = new("重载", "Reload"),
         ["Ui.Close"] = new("关闭", "Close"),
@@ -331,7 +331,9 @@ public static class Localization
         ["Region.Cancelled"] = new("已取消框选区域", "Region selection cancelled"),
         ["Region.Saved"] = new("区域已保存：{0},{1} - {2},{3}", "Region saved: {0},{1} - {2},{3}"),
         ["Region.Log"] = new("框选区域：{0}x{1} @ {2},{3}", "Selected region: {0}x{1} @ {2},{3}"),
-        ["Hotkey.Registered"] = new("热键：{0} / F2", "Hotkeys: {0} / F2"),
+        ["Hotkey.Registered"] = new("热键 {0} 已注册。", "Registered hotkey {0}."),
+        ["Hotkey.Failed"] = new("热键 {0} 注册失败（Windows 错误 {1}）。请检查按键占用后重新保存设置。", "Could not register {0} (Windows error {1}). Check for hotkey conflicts and save again."),
+        ["Hotkey.Fallback"] = new("总开关键无效或与 F2 冲突，已改用 PageDown。", "The master hotkey is invalid or conflicts with F2. Using PageDown."),
         ["Hotkey.MasterOnStatus"] = new("热键总开关：开", "Hotkey Master: On"),
         ["Hotkey.MasterOffStatus"] = new("热键总开关：关", "Hotkey Master: Off"),
         ["Hotkey.MasterOn"] = new("热键总开关已开启。", "Hotkey master enabled."),
@@ -340,6 +342,7 @@ public static class Localization
         ["Image.MatchLog"] = new("识别命中：{0} @ {1},{2}，连续 {3}", "Recognition match: {0} @ {1},{2}, streak {3}"),
         ["Image.WaitingDetail"] = new("区域 {0},{1}-{2},{3}", "Region {0},{1}-{2},{3}"),
         ["Input.HookStarted"] = new("输入监听已启动。", "Input hook started."),
+        ["Input.KeyboardHookFailed"] = new("键盘监听启动失败（Windows 错误 {0}）。鼠标监听已启动。", "Keyboard hook failed (Windows error {0}). The mouse hook is active."),
         ["Input.HookFailed"] = new("输入监听启动失败：{0}", "Input hook failed to start: {0}"),
         ["Input.HookFailedStatus"] = new("输入监听失败，请用管理员身份运行。", "Input hook failed. Run as administrator."),
         ["Input.MouseHookStartFailed"] = new("全局鼠标监听启动失败", "Global mouse hook failed to start"),

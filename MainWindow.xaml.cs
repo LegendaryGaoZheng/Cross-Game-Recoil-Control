@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -61,7 +62,7 @@ public partial class MainWindow : Window
         ApplyRuntimeSettings();
         _profiles.SeedBuiltInProfiles();
         RefreshProfiles();
-        Log(Localization.T("Status.ProgramStarted"));
+        Log($"{Localization.T("App.Title")} {Localization.T("Status.ProgramStarted")}");
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -419,10 +420,10 @@ public partial class MainWindow : Window
 
         LoadSettingsIntoUi();
         ApplyRuntimeSettings();
-        RegisterHotkeys();
         ShowButtonFeedback(SaveButton, Localization.T("Status.Saved"));
         SetStatus(Localization.Format("Status.SaveComplete", DateTime.Now.ToString("HH:mm:ss")));
         Log(Localization.T("Status.SavedLog"));
+        RegisterHotkeys();
     }
 
     private void ReloadButton_Click(object sender, RoutedEventArgs e)
@@ -430,10 +431,10 @@ public partial class MainWindow : Window
         _settings = AppSettings.Load();
         LoadSettingsIntoUi();
         ApplyRuntimeSettings();
-        RegisterHotkeys();
         ShowButtonFeedback(ReloadButton, Localization.T("Status.Reloaded"));
         SetStatus(Localization.Format("Status.ReloadComplete", DateTime.Now.ToString("HH:mm:ss")));
         Log(Localization.T("Status.ReloadedLog"));
+        RegisterHotkeys();
     }
 
     private void SaveRecoilModuleButton_Click(object sender, RoutedEventArgs e) =>
@@ -477,12 +478,12 @@ public partial class MainWindow : Window
             _settings = importedSettings;
             LoadSettingsIntoUi();
             ApplyRuntimeSettings();
-            RegisterHotkeys();
             RefreshProfiles();
             ShowButtonFeedback(ImportConfigButton, Localization.T("Status.Loaded"));
             var message = Localization.Format("Config.Imported", dialog.FileName);
             SetStatus(message);
             Log(message);
+            RegisterHotkeys();
         }
         catch (Exception ex)
         {
@@ -665,8 +666,8 @@ public partial class MainWindow : Window
     private void RuleEnabledBox_Changed(object sender, RoutedEventArgs e)
     {
         _settings.InputRulesEnabled = RuleEnabledBox.IsChecked == true;
-        _settings.Save();
         ApplyRuntimeSettings();
+        TrySaveCurrentSettings(_settings);
     }
 
     private void RuleCategoryBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) =>
@@ -1191,9 +1192,9 @@ public partial class MainWindow : Window
 
         LoadSettingsIntoUi();
         ApplyRuntimeSettings();
-        RegisterHotkeys();
         SetStatus(FormatTimedStatus(message));
         Log(message);
+        RegisterHotkeys();
     }
 
     private void SaveCurrentGeneralSettings(string message)
@@ -1205,9 +1206,9 @@ public partial class MainWindow : Window
 
         LoadSettingsIntoUi();
         ApplyRuntimeSettings();
-        RegisterHotkeys();
         SetStatus(FormatTimedStatus(message));
         Log(message);
+        RegisterHotkeys();
     }
 
     private void SaveCurrentImageSettings(string message)
@@ -1337,15 +1338,32 @@ public partial class MainWindow : Window
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         UnregisterHotkeys();
-        var masterVk = KeyNameMapper.ToVirtualKey(_settings.MasterHotkey);
-        if (masterVk == 0)
+        var masterName = _settings.MasterHotkey;
+        var masterVk = KeyNameMapper.ToVirtualKey(masterName);
+        if (masterVk == 0 || masterVk == (ushort)Forms.Keys.F2)
         {
+            masterName = "PageDown";
+            MasterHotkeyBox.Text = masterName;
             masterVk = (ushort)Forms.Keys.PageDown;
+            Log(Localization.T("Hotkey.Fallback"));
         }
 
-        NativeHotkeys.RegisterHotKey(hwnd, MasterHotkeyId, NativeHotkeys.ModNoRepeat, masterVk);
-        NativeHotkeys.RegisterHotKey(hwnd, ImageHotkeyId, NativeHotkeys.ModNoRepeat, (uint)Forms.Keys.F2);
-        Log(Localization.Format("Hotkey.Registered", _settings.MasterHotkey));
+        RegisterHotkey(hwnd, MasterHotkeyId, masterVk, masterName);
+        RegisterHotkey(hwnd, ImageHotkeyId, (uint)Forms.Keys.F2, "F2");
+    }
+
+    private void RegisterHotkey(IntPtr hwnd, int id, uint virtualKey, string name)
+    {
+        if (NativeHotkeys.RegisterHotKey(hwnd, id, NativeHotkeys.ModNoRepeat, virtualKey))
+        {
+            Log(Localization.Format("Hotkey.Registered", name));
+            return;
+        }
+
+        var error = Marshal.GetLastPInvokeError();
+        var message = Localization.Format("Hotkey.Failed", name, error);
+        SetStatus(message);
+        Log(message);
     }
 
     private void UnregisterHotkeys()
@@ -1367,14 +1385,13 @@ public partial class MainWindow : Window
         {
             _runtime.ToggleMaster();
             _settings.MasterEnabled = _runtime.MasterEnabled;
-            _settings.Save();
             ApplyRuntimeSettings();
             SetStatus(_runtime.MasterEnabled ? Localization.T("Hotkey.MasterOnStatus") : Localization.T("Hotkey.MasterOffStatus"));
             ShowStateOverlay(
                 Localization.T("Ui.MasterHotkey"),
                 _runtime.MasterEnabled ? Localization.T("Status.Enabled") : Localization.T("Status.Disabled"),
                 _runtime.MasterEnabled);
-            Log(_runtime.MasterEnabled ? Localization.T("Hotkey.MasterOn") : Localization.T("Hotkey.MasterOff"));
+            TrySaveCurrentSettings(_settings);
             handled = true;
         }
         else if (id == ImageHotkeyId)
@@ -1383,7 +1400,6 @@ public partial class MainWindow : Window
             // engine — a quick on/off for all custom rules (including image) without alt-tabbing.
             _settings.InputRulesEnabled = !_settings.InputRulesEnabled;
             RuleEnabledBox.IsChecked = _settings.InputRulesEnabled;
-            _settings.Save();
             ApplyRuntimeSettings();
             SetStatus(_settings.InputRulesEnabled ? Localization.T("Rule.F2OnStatus") : Localization.T("Rule.F2OffStatus"));
             ShowStateOverlay(
@@ -1391,6 +1407,7 @@ public partial class MainWindow : Window
                 _settings.InputRulesEnabled ? Localization.T("Status.Enabled") : Localization.T("Status.Disabled"),
                 _settings.InputRulesEnabled);
             Log(_settings.InputRulesEnabled ? Localization.T("Rule.F2On") : Localization.T("Rule.F2Off"));
+            TrySaveCurrentSettings(_settings);
             handled = true;
         }
 
@@ -1472,8 +1489,16 @@ public partial class MainWindow : Window
     {
         try
         {
-            _inputHook.Start();
-            Log(Localization.T("Input.HookStarted"));
+            if (_inputHook.Start() is int keyboardError)
+            {
+                var warning = Localization.Format("Input.KeyboardHookFailed", keyboardError);
+                Log(warning);
+                SetStatus(warning);
+            }
+            else
+            {
+                Log(Localization.T("Input.HookStarted"));
+            }
         }
         catch (Exception ex)
         {

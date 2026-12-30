@@ -1,4 +1,4 @@
-# Legendary v3.1.9 使用教程
+# Legendary v3.1.10 使用教程
 
 本文档是项目的主使用教程。README 继续保留版本更新记录，这里集中说明每个功能怎么配置、怎么保存、怎么排查。
 
@@ -241,6 +241,10 @@ LegendaryCSharp.image-recognition.json
 
 日志会自动限制最大行数，避免运行太久拖慢界面。
 
+从 v3.1.10 起，启动日志会显示版本号、总开关键和 F2 各自的注册结果，以及输入监听状态。若热键注册失败，请先检查是否重复打开了程序，或有其他软件占用了同一个键。解除占用后点击“保存全部”即可重试。
+
+切换总开关或自定义规则时，如果状态栏提示保存失败，本次切换仍然生效。确认程序目录可写后再点击“保存全部”。反馈问题时，请附上版本号、复现步骤和相关日志，隐去个人路径。
+
 ## 重新生成 exe
 
 如果你修改了源码，需要重新生成发行版 exe。
@@ -322,7 +326,7 @@ obj/
 
 ---
 
-# Legendary v3.1.9 Usage Guide
+# Legendary v3.1.10 Usage Guide
 
 This is the main usage guide for the project. The README keeps the release history, while this document focuses on configuration, saving, and troubleshooting.
 
@@ -565,6 +569,10 @@ The runtime info area shows:
 - Log
 
 The log automatically limits the maximum retained line count so the UI will not slow down after long sessions.
+
+Starting with v3.1.10, the startup log shows the app version, registration results for the master key and F2, and the input hook status. If registration fails, check for a second copy of the app or another program using the same key. Close the conflicting app and click **Save All** to retry.
+
+If saving fails after you toggle the master switch or custom rules, the change still applies for this session. Check write access to the app folder and click **Save All** again. When reporting a problem, include your version, the steps to reproduce it and the relevant log lines. Redact personal paths.
 
 ## Rebuild The Exe
 
