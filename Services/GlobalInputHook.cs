@@ -52,7 +52,8 @@ public sealed class GlobalInputHook : IDisposable
     public event EventHandler<GlobalMouseButtonEventArgs>? MouseButtonChanged;
     public event EventHandler<GlobalMouseWheelEventArgs>? MouseWheel;
 
-    public void Start()
+    // A keyboard hook failure leaves mouse input available. Return its Win32 error to the UI.
+    public int? Start()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
@@ -67,10 +68,14 @@ public sealed class GlobalInputHook : IDisposable
 
         if (KeyChanged is not null && _keyboardHook == IntPtr.Zero)
         {
-            // Best-effort: if the keyboard hook can't be installed we keep the mouse hook running
-            // so existing mouse features still work; only keyboard-triggered rules go silent.
             _keyboardHook = SetWindowsHookEx(WhKeyboardLl, _keyboardProc, GetModuleHandle(null), 0);
+            if (_keyboardHook == IntPtr.Zero)
+            {
+                return Marshal.GetLastPInvokeError();
+            }
         }
+
+        return null;
     }
 
     public void Dispose()

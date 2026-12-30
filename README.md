@@ -28,11 +28,7 @@
 ### 从源码生成执行文件
 
 1. 安装 .NET SDK 10.0 或更新版本。
-2. 打开 PowerShell，进入项目目录：
-
-```powershell
-cd C:\Users\Legen\Desktop\LegendaryCSharp
-```
+2. 在包含 `LegendaryCSharp.csproj` 的项目目录打开 PowerShell。
 
 3. 编译检查：
 
@@ -51,6 +47,14 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ```text
 publish\LegendaryCSharp.exe
 ```
+
+---
+
+## [v3.1.10]
+
+- **热键冲突**。启动和重新注册时，日志分别显示总开关键和 F2 的注册结果。失败时会显示按键名称和 Windows 错误码。解除占用后点“保存全部”可重试。
+- **开关状态**。切换总开关或自定义规则时，即使配置文件写入失败，本次切换仍生效。状态栏会提示保存失败，恢复写入权限后可再次保存。
+- **启动日志**。日志增加版本号。仅键盘监听启动失败时，日志会显示错误码和鼠标监听状态。
 
 ---
 
@@ -448,11 +452,7 @@ This document records the major release history of Legendary Recoil Assistant. T
 ### Build The Executable From Source
 
 1. Install .NET SDK 10.0 or newer.
-2. Open PowerShell and enter the project folder:
-
-```powershell
-cd C:\Users\Legen\Desktop\LegendaryCSharp
-```
+2. Open PowerShell in the folder containing `LegendaryCSharp.csproj`.
 
 3. Build check:
 
@@ -471,6 +471,14 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ```text
 publish\LegendaryCSharp.exe
 ```
+
+---
+
+## [v3.1.10]
+
+- **Hotkey conflicts.** The log reports the master key and F2 separately at startup and on registration retries. Failures show the key name and Windows error code. Resolve the conflict and click **Save All** to retry.
+- **Switches.** The master switch and custom rules still toggle for the current session if saving fails. The status bar reports the failure so you can restore write access and save again.
+- **Startup log.** The log shows the app version. If only the keyboard hook fails, the log shows its error code and confirms that the mouse hook is active.
 
 ---
 

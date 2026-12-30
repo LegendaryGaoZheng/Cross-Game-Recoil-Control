@@ -6,7 +6,7 @@ public static class UsageGuide
 
     private const string ChineseText =
         """
-        使用说明 v3.1.9
+        使用说明 v3.1.10
 
         语言
         - 主窗口右上角可以选择中文或 English。
@@ -39,7 +39,8 @@ public static class UsageGuide
 
         没反应先看这里
         - 自定义规则未运行时，检查热键总开关和“启用自定义规则”。
-        - 热键没反应，试试管理员身份运行。
+        - 在日志中查看总开关键和 F2 的注册结果。若按键被占用，关闭冲突程序后点“保存全部”重试。
+        - 若切换开关后提示保存失败，本次切换仍生效。检查程序目录的写入权限后重新保存。
 
         维护
         - 完整图文教程维护在 docs/usage-guide.md。
@@ -49,7 +50,7 @@ public static class UsageGuide
 
     private const string EnglishText =
         """
-        Usage Guide v3.1.9
+        Usage Guide v3.1.10
 
         Language
         - Use the selector in the top-right corner to switch between Chinese and English.
@@ -82,7 +83,8 @@ public static class UsageGuide
 
         Troubleshooting
         - If custom rules are inactive, check the hotkey master and Enable custom rules.
-        - If hotkeys do not work, try running as administrator.
+        - Check the log for the master key and F2. If another app uses a key, close it and click Save All to retry.
+        - If saving fails after a toggle, the change still applies for this session. Check write access to the app folder and save again.
 
         Maintenance
         - The full illustrated guide is maintained in docs/usage-guide.md.
